@@ -53,5 +53,83 @@ No external data or pre-trained SR models are required. Only the multi-view LR i
 </div>
 
 
+## Getting Started
+
+### Dependencies
+
+The code has been tested with Python 3.9. To run the code, please install the following required packages:
+
+```bash
+pip install torch torchvision
+pip install opencv-python
+pip install scikit-image
+pip install matplotlib
+pip install numpy
+pip install scipy
+pip install tqdm
+pip install kornia
+```
+
+### Data Preparation
+To run the model, you need to prepare your dataset with the corresponding COLMAP sparse reconstruction and depth maps. The expected directory structure is as follows:
+
+```
+dataset_folder/
+├── sparse_txt/             # COLMAP sparse reconstruction output (.txt format)
+│   ├── cameras.txt
+│   ├── images.txt
+│   └── points3D.txt
+├── sparse_images/          # Low-resolution input images
+│   ├── image001.png
+│   ├── image002.png
+│   └── ...
+└── depth_dir/              # Corresponding depth maps
+    ├── image001.png
+    ├── image002.png
+    └── ...
+```
+
+### Configuration
+Before running the code, please update the paths in configs.py to point to your local dataset directories.
+Open configs.py and modify the following variables inside the Config class:
+```
+self.depth_dir = "/path/to/your/depth_dir"           # Path to depth images
+self.sparse_txt = "/path/to/your/sparse_txt"         # Path to COLMAP text files
+self.sparse_images = "/path/to/your/sparse_images"   # Path to input RGB images
+self.result_path = "/path/to/save/results"           # Directory to save SR outputs
+```
+
+### Usage
+You can run the model on your dataset by executing main.py and passing the dataset name as an argument.
+```
+python main.py <dataset_name>
+```
+
+Example:
+```
+python main.py flower
+```
+
+### Key Arguments and Hyperparameters
+You can adjust the behavior of the model by modifying the parameters in configs.py:
+
+```
+self.scale_factors: Define the target super-resolution scale (e.g., [[4, 4]] for 4x SR).
+self.crop_size: Patch size used for training (default: 128).
+```
+
+
+### Evaluation (Metric Reproduction)
+
+To reproduce the quantitative results (W-LPIPS, NIQE) reported in the paper, we use the evaluation pipeline from DiSR-NeRF. 
+To evaluate our SR results using their pipeline, please follow these steps:
+
+1. Prepare the base code of DiSR-NeRF.
+2. Replace their original `nerfdiffusr.py` file with the `nerfdiffusr.py` provided in this repository.
+3. Replace their original `nerfdiffusr-sr.yaml` configuration file with our provided `disr_config.yaml`. (You may need to rename it to `nerfdiffusr-sr.yaml` or specify it directly via the command-line argument depending on how you execute the pipeline).
+4. Open our `nerfdiffusr.py` and strictly ensure the `self.hr_path` variable (around line 69) is updated to point to the directory where your generated MRSR-NeRF SR images are saved.
+5. Run the evaluation command as instructed in the original DiSR-NeRF repository.
+
+
 ## Acknowledgements
 Our MRSR network builds upon [RZSR](https://github.com/junsang7777/RZSR-Reference-based-Zero-Shot-Super-Resolution-with-Depth-Guided-Self-Exemplars) and uses [LoFTR](https://github.com/zju3dv/LoFTR) for feature matching and [Instant-NGP](https://github.com/NVlabs/instant-ngp) as the NeRF backbone. We also thank the authors of [DiSR-NeRF](https://github.com/leejielong/DiSR-NeRF), which served as a baseline comparison.
